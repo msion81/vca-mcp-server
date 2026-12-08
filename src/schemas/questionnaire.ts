@@ -11,6 +11,8 @@ export interface QuestionnaireOption {
   id: number;
   optionText: string;
   order: number;
+  /** "row" (item) or "column" (answer). Only matrix questions have rows. */
+  kind: "row" | "column";
 }
 
 export interface QuestionnaireQuestion {
@@ -20,6 +22,11 @@ export interface QuestionnaireQuestion {
   note: string | null;
   order: number;
   options: QuestionnaireOption[];
+  /**
+   * Matrix questions only (one answer, or several, per row): the items asked
+   * about and the answer columns, each in order.
+   */
+  matrix?: { rows: QuestionnaireOption[]; columns: QuestionnaireOption[] };
 }
 
 export interface QuestionnaireCategory {

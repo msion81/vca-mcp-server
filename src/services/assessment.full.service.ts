@@ -1,4 +1,5 @@
 import { eq, inArray } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { db } from "../db/index.js";
 import {
   athleteMedicalStudies,
@@ -23,6 +24,9 @@ import type {
   AssessmentReportComment,
 } from "../schemas/assessment.js";
 import type { ToolResponse } from "../types/responses.js";
+
+// Second join on questionnaire_option: the row of matrix answers.
+const rowOption = alias(questionnaireOption, "row_option");
 import { error, success } from "../types/responses.js";
 
 export const assessmentFullService = {
@@ -75,6 +79,8 @@ export const assessmentFullService = {
             answerText: nutritionAssessmentAnswer.answerText,
             optionId: nutritionAssessmentAnswer.questionnaireOptionId,
             optionText: questionnaireOption.optionText,
+            rowOptionId: nutritionAssessmentAnswer.questionnaireRowOptionId,
+            rowText: rowOption.optionText,
             createdAt: nutritionAssessmentAnswer.createdAt,
           })
           .from(nutritionAssessmentAnswer)
@@ -105,6 +111,10 @@ export const assessmentFullService = {
               nutritionAssessmentAnswer.questionnaireOptionId,
               questionnaireOption.id
             )
+          )
+          .leftJoin(
+            rowOption,
+            eq(nutritionAssessmentAnswer.questionnaireRowOptionId, rowOption.id)
           )
           .where(
             eq(nutritionAssessmentAnswer.nutritionAssessmentId, input.id)
@@ -163,6 +173,8 @@ export const assessmentFullService = {
         answerText: a.answerText,
         optionId: a.optionId,
         optionText: a.optionText ?? null,
+        rowOptionId: a.rowOptionId || null,
+        rowText: a.rowOptionId ? (a.rowText ?? null) : null,
         createdAt: a.createdAt,
       }));
 

@@ -99,7 +99,12 @@ export const questionnaireService = {
       for (const opt of optionRows) {
         if (opt.questionnaireQuestionId == null) continue;
         const list = optionsByQuestion.get(opt.questionnaireQuestionId) ?? [];
-        list.push({ id: opt.id, optionText: opt.optionText, order: opt.order });
+        list.push({
+          id: opt.id,
+          optionText: opt.optionText,
+          order: opt.order,
+          kind: opt.kind === "row" ? "row" : "column",
+        });
         optionsByQuestion.set(opt.questionnaireQuestionId, list);
       }
 
@@ -107,13 +112,18 @@ export const questionnaireService = {
       for (const q of questionRows) {
         if (q.categoryId == null) continue;
         const list = questionsByCategory.get(q.categoryId) ?? [];
+        const options = optionsByQuestion.get(q.questionId) ?? [];
+        const rows = options.filter((o) => o.kind === "row");
         list.push({
           id: q.questionId,
           questionText: q.questionText,
           questionTypeId: q.questionTypeId,
           note: q.note,
           order: q.order,
-          options: optionsByQuestion.get(q.questionId) ?? [],
+          options,
+          ...(rows.length > 0 && {
+            matrix: { rows, columns: options.filter((o) => o.kind === "column") },
+          }),
         });
         questionsByCategory.set(q.categoryId, list);
       }
