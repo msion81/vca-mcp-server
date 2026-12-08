@@ -91,6 +91,12 @@ export interface AssessmentAnswer {
   answerText: string | null;
   optionId: number | null;
   optionText: string | null;
+  /**
+   * Matrix questions: the row (item) this answer belongs to; optionText is
+   * the column chosen for it. Null for other question types.
+   */
+  rowOptionId: number | null;
+  rowText: string | null;
   createdAt: string | null;
 }
 
