@@ -1,6 +1,7 @@
 import { eq, inArray } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "../db/index.js";
+import { resolveFileUrl } from "../lib/file-url.js";
 import {
   athleteMedicalStudies,
   nutritionAssessment,
@@ -178,19 +179,19 @@ export const assessmentFullService = {
         createdAt: a.createdAt,
       }));
 
-      const medicalStudies: AssessmentMedicalStudy[] = studyRows.map((s) => ({
+      const medicalStudies: AssessmentMedicalStudy[] = await Promise.all(studyRows.map(async (s) => ({
         id: s.id,
         studyId: s.studyId ?? null,
         athleteId: s.athleteId ?? null,
         type: s.type ?? null,
         studyDate: s.studyDate ?? null,
         description: s.description ?? null,
-        filePath: s.filePath ?? null,
+        filePath: await resolveFileUrl(s.filePath),
         data: s.data,
         assessmentNotes: s.assessmentNotes,
         createdAt: s.createdAt ?? null,
         updatedAt: s.updatedAt ?? null,
-      }));
+      })));
 
       // Comments for all reports in one query instead of one query per report.
       const reportIds = reportRows.map((rep) => rep.id);

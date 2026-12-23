@@ -20,7 +20,8 @@ export interface EventDocumentRecord {
   eventId: number;
   documentType: string;
   title: string | null;
-  fileUrl: string;
+  /** Download URL: legacy Blob URL, or a signed R2 URL (1 h). Null if an R2 file cannot be signed. */
+  fileUrl: string | null;
   mimeType: string;
   sizeBytes: number | null;
 }
@@ -32,7 +33,8 @@ export interface EventParticipantDocumentRecord {
   athleteId: number;
   documentType: string;
   title: string | null;
-  fileUrl: string;
+  /** Download URL: legacy Blob URL, or a signed R2 URL (1 h). Null if an R2 file cannot be signed. */
+  fileUrl: string | null;
   mimeType: string;
   sizeBytes: number | null;
   metadata: unknown;

@@ -1,5 +1,6 @@
 import { and, eq, gte, inArray, lte } from "drizzle-orm";
 import { db } from "../db/index.js";
+import { resolveFileUrl } from "../lib/file-url.js";
 import {
   foodIntake,
   foodIntakeCommentDay,
@@ -88,7 +89,15 @@ export const foodIntakeDayFeedbackService = {
           ),
       ]);
 
-      return success({ comments, photos, ratings });
+      const resolvedPhotos = await Promise.all(
+        photos.map(async (photo) => ({
+          ...photo,
+          photoUrl: await resolveFileUrl(photo.photoUrl),
+          photoThumbnail: await resolveFileUrl(photo.photoThumbnail),
+        }))
+      );
+
+      return success({ comments, photos: resolvedPhotos, ratings });
     } catch (err) {
       return error(err instanceof Error ? err.message : "Failed to get food intake day feedback");
     }

@@ -1,5 +1,6 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "../db/index.js";
+import { resolveFileUrl } from "../lib/file-url.js";
 import { eventDocuments, eventParticipantDocuments, eventParticipants } from "../db/schema/index.js";
 import type {
   EventDocumentRecord,
@@ -22,15 +23,15 @@ export const eventDocumentsService = {
         .where(and(eq(eventDocuments.eventId, input.eventId), isNull(eventDocuments.deletedAt)))
         .orderBy(desc(eventDocuments.id));
 
-      const result: EventDocumentRecord[] = rows.map((row) => ({
+      const result: EventDocumentRecord[] = await Promise.all(rows.map(async (row) => ({
         id: row.id,
         eventId: row.eventId,
         documentType: row.documentType,
         title: row.title,
-        fileUrl: row.fileUrl,
+        fileUrl: await resolveFileUrl(row.fileUrl),
         mimeType: row.mimeType,
         sizeBytes: row.sizeBytes,
-      }));
+      })));
 
       return success(result);
     } catch (err) {
@@ -65,7 +66,11 @@ export const eventDocumentsService = {
         .where(and(...conditions))
         .orderBy(desc(eventParticipantDocuments.id));
 
-      return success(rows);
+      const result: EventParticipantDocumentRecord[] = await Promise.all(
+        rows.map(async (row) => ({ ...row, fileUrl: await resolveFileUrl(row.fileUrl) }))
+      );
+
+      return success(result);
     } catch (err) {
       return error(
         err instanceof Error ? err.message : "Failed to get event participant documents"

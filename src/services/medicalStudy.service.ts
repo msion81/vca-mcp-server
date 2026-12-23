@@ -1,5 +1,6 @@
 import { and, desc, eq, ilike } from "drizzle-orm";
 import { db } from "../db/index.js";
+import { resolveFileUrl } from "../lib/file-url.js";
 import {
   athleteMedicalStudies,
   nutritionAssessmentMedicalStudies,
@@ -53,7 +54,7 @@ export const medicalStudyService = {
           )
         );
 
-      const results: MedicalStudyWithNotes[] = rows.map((r) => ({
+      const results: MedicalStudyWithNotes[] = await Promise.all(rows.map(async (r) => ({
         linkId: r.linkId,
         studyId: r.studyId ?? 0,
         assessmentId: r.assessmentId,
@@ -61,12 +62,12 @@ export const medicalStudyService = {
         type: r.type ?? null,
         studyDate: r.studyDate ?? null,
         description: r.description ?? null,
-        filePath: r.filePath ?? null,
+        filePath: await resolveFileUrl(r.filePath),
         data: r.data,
         assessmentNotes: r.assessmentNotes,
         createdAt: r.createdAt ?? null,
         updatedAt: r.updatedAt ?? null,
-      }));
+      })));
 
       return success(results);
     } catch (err) {
@@ -100,17 +101,17 @@ export const medicalStudyService = {
 
       const filtered = rows;
 
-      const results: MedicalStudy[] = filtered.map((r) => ({
+      const results: MedicalStudy[] = await Promise.all(filtered.map(async (r) => ({
         id: r.id,
         athleteId: r.athleteId,
         type: r.type,
         studyDate: r.studyDate,
         description: r.description,
-        filePath: r.filePath,
+        filePath: await resolveFileUrl(r.filePath),
         data: r.data,
         createdAt: r.createdAt,
         updatedAt: r.updatedAt,
-      }));
+      })));
 
       return success(results);
     } catch (err) {
