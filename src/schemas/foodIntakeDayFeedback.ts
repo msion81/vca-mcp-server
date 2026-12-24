@@ -23,7 +23,8 @@ export interface FoodIntakePhotoDayRecord {
   id: number;
   foodIntakeId: number;
   day: string;
-  photoUrl: string;
+  /** Legacy Blob URL, or a signed R2 URL (1 h). Null if an R2 file cannot be signed. */
+  photoUrl: string | null;
   photoThumbnail: string | null;
   createdAt: string | null;
 }
