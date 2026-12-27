@@ -163,9 +163,18 @@ export const billingIndividualPurchase = pgTable("billing_individual_purchase", 
 	id: serial().primaryKey().notNull(),
 	athleteId: integer("athlete_id").notNull(),
 	userRolesId: integer("user_roles_id").notNull(),
-	appointmentDurationId: integer("appointment_duration_id").notNull(),
+	// Null: vendida con un concepto libre, sin servicio.
+	appointmentDurationId: integer("appointment_duration_id"),
 	quantity: integer().notNull(),
 	purchaseDate: timestamp("purchase_date", { mode: 'string' }).defaultNow(),
+	concept: text(),
+	price: integer(),
+	appointmentId: integer("appointment_id"),
+	usedAt: timestamp("used_at", { mode: 'string' }),
+	usedAssessmentId: integer("used_assessment_id"),
+	notes: text(),
+	voidedAt: timestamp("voided_at", { mode: 'string' }),
+	createdAt: timestamp("created_at", { mode: 'string' }).defaultNow(),
 }, (table) => [
 	foreignKey({
 			columns: [table.athleteId],
@@ -280,6 +289,12 @@ export const billingSubscription = pgTable("billing_subscription", {
 	createdAt: timestamp("created_at", { mode: 'string' }).defaultNow(),
 	updatedAt: timestamp("updated_at", { precision: 3, mode: 'string' }),
 	paymentMethod: text("payment_method"),
+	price: integer().notNull(),
+	listPrice: integer("list_price"),
+	cancelledAt: timestamp("cancelled_at", { mode: 'string' }),
+	cancelReason: text("cancel_reason"),
+	renewalOff: boolean("renewal_off").default(false).notNull(),
+	changedFromId: integer("changed_from_id"),
 }, (table) => [
 	foreignKey({
 			columns: [table.athleteId],
@@ -409,7 +424,11 @@ export const coachPaymentCredential = pgTable("coach_payment_credential", {
 export const coachPayment = pgTable("coach_payment", {
 	id: serial().primaryKey().notNull(),
 	userRolesId: integer("user_roles_id").notNull(),
-	athleteId: integer("athlete_id").notNull(),
+	// Null: una derivación u otro ingreso, que no pagó un atleta.
+	athleteId: integer("athlete_id"),
+	kind: text().default('subscription').notNull(),
+	purchaseId: integer("purchase_id"),
+	payerName: text("payer_name"),
 	subscriptionId: integer("subscription_id"),
 	provider: text().default('mercadopago').notNull(),
 	concept: text().notNull(),
@@ -420,6 +439,7 @@ export const coachPayment = pgTable("coach_payment", {
 	amount: integer().notNull(),
 	currency: text().default('ARS').notNull(),
 	approvedAt: timestamp("approved_at", { mode: 'string' }),
+	voidedAt: timestamp("voided_at", { mode: 'string' }),
 	rawResponse: jsonb("raw_response"),
 	createdAt: timestamp("created_at", { mode: 'string' }).defaultNow(),
 	updatedAt: timestamp("updated_at", { precision: 3, mode: 'string' }),

@@ -7,7 +7,7 @@ import { error, type ToolResponse } from "../types/responses.js";
 
 export const toolName = "billingIndividualPurchase.search";
 
-export const description = "Search a coach's individual (out-of-plan) session purchases.";
+export const description = "Search a coach's one-off sales (sessions or other concepts sold outside a plan): price, concept, and usedAt, which is null while a sold session has not been given yet.";
 
 export const inputSchema = billingIndividualPurchaseSearchSchema;
 

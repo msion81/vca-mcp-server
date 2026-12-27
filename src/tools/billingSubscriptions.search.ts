@@ -8,7 +8,7 @@ import { error, type ToolResponse } from "../types/responses.js";
 export const toolName = "billingSubscriptions.search";
 
 export const description =
-  "List a coach's athlete subscriptions, including expiration, status, latest payment info, and athlete details.";
+  "List a coach's athlete subscriptions, including price, dates, latest payment info, and athlete details. Tell whether one is in force from startDate, endDate and cancelledAt, not from status, which is not updated over time. renewalOff means the athlete will not renew it.";
 
 export const inputSchema = billingSubscriptionsSearchSchema;
 

@@ -34,7 +34,13 @@ export interface BillingSubscriptionRecord {
   planName: string | null;
   startDate: string;
   endDate: string;
+  /** Frozen since the last write: use the dates and `cancelledAt`. */
   status: string;
+  price: number;
+  /** Cancelled by the coach: it ended that day and is not renewed. */
+  cancelledAt: string | null;
+  /** Runs until `endDate` and the athlete said they will not renew. */
+  renewalOff: boolean;
   paymentMethod: string | null;
   paymentStatus: string | null;
   paymentAmount: number | null;
@@ -53,8 +59,14 @@ export type CoachPaymentsSearchInput = z.infer<typeof coachPaymentsSearchSchema>
 
 export interface CoachPaymentRecord {
   id: number;
-  athleteId: number;
+  /** What it was for: subscription, session (one-off sale), referral or other. */
+  kind: string;
+  /** Null when it was not paid by an athlete (referral, other). */
+  athleteId: number | null;
+  /** Who paid, when it was not an athlete. */
+  payerName: string | null;
   subscriptionId: number | null;
+  purchaseId: number | null;
   provider: string;
   concept: string;
   status: string;
@@ -93,8 +105,14 @@ export type BillingIndividualPurchaseSearchInput = z.infer<
 export interface BillingIndividualPurchaseRecord {
   id: number;
   athleteId: number;
-  appointmentDurationId: number;
+  /** Null when it was sold with a free concept instead of a service. */
+  appointmentDurationId: number | null;
   appointmentDurationName: string | null;
+  concept: string | null;
+  /** Null on purchases older than one-off sales. */
+  price: number | null;
+  /** When the session was given; null while it is still to be used. */
+  usedAt: string | null;
   quantity: number;
   purchaseDate: string | null;
 }

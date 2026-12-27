@@ -7,7 +7,7 @@ import { error, type ToolResponse } from "../types/responses.js";
 
 export const toolName = "coachPayments.search";
 
-export const description = "Search a coach's payment history (coach_payment).";
+export const description = "Search the money a coach received or asked for. kind says what it was for: subscription, session (a one-off sale), referral or other. Referrals and other income have no athleteId; payerName says who paid. Only status 'approved' was collected.";
 
 export const inputSchema = coachPaymentsSearchSchema;
 
