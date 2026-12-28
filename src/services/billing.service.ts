@@ -74,6 +74,9 @@ export const billingService = {
           startDate: billingSubscription.startDate,
           endDate: billingSubscription.endDate,
           status: billingSubscription.status,
+          price: billingSubscription.price,
+          cancelledAt: billingSubscription.cancelledAt,
+          renewalOff: billingSubscription.renewalOff,
           paymentMethod: billingSubscription.paymentMethod,
         })
         .from(billingSubscription)
@@ -126,6 +129,9 @@ export const billingService = {
           startDate: row.startDate,
           endDate: row.endDate,
           status: row.status,
+          price: row.price,
+          cancelledAt: row.cancelledAt,
+          renewalOff: row.renewalOff,
           paymentMethod: row.paymentMethod,
           paymentStatus: payment?.status ?? null,
           paymentAmount: payment?.amount ?? null,
@@ -145,7 +151,8 @@ export const billingService = {
     if (!db) return error("Database not configured");
 
     try {
-      const conditions = [eq(coachPayment.userRolesId, input.coachId)];
+      // Voided payments were recorded by mistake: they never count.
+      const conditions = [eq(coachPayment.userRolesId, input.coachId), isNull(coachPayment.voidedAt)];
       if (input.athleteId != null) conditions.push(eq(coachPayment.athleteId, input.athleteId));
       if (input.subscriptionId != null) conditions.push(eq(coachPayment.subscriptionId, input.subscriptionId));
       if (input.status != null) conditions.push(eq(coachPayment.status, input.status));
@@ -159,8 +166,11 @@ export const billingService = {
 
       const result: CoachPaymentRecord[] = rows.map((row) => ({
         id: row.id,
+        kind: row.kind,
         athleteId: row.athleteId,
+        payerName: row.payerName,
         subscriptionId: row.subscriptionId,
+        purchaseId: row.purchaseId,
         provider: row.provider,
         concept: row.concept,
         status: row.status,
@@ -239,7 +249,10 @@ export const billingService = {
     if (!db) return error("Database not configured");
 
     try {
-      const conditions = [eq(billingIndividualPurchase.userRolesId, input.coachId)];
+      const conditions = [
+        eq(billingIndividualPurchase.userRolesId, input.coachId),
+        isNull(billingIndividualPurchase.voidedAt),
+      ];
       if (input.athleteId != null) conditions.push(eq(billingIndividualPurchase.athleteId, input.athleteId));
 
       const rows = await db
@@ -248,11 +261,14 @@ export const billingService = {
           athleteId: billingIndividualPurchase.athleteId,
           appointmentDurationId: billingIndividualPurchase.appointmentDurationId,
           appointmentDurationName: appointmentDuration.name,
+          concept: billingIndividualPurchase.concept,
+          price: billingIndividualPurchase.price,
+          usedAt: billingIndividualPurchase.usedAt,
           quantity: billingIndividualPurchase.quantity,
           purchaseDate: billingIndividualPurchase.purchaseDate,
         })
         .from(billingIndividualPurchase)
-        .innerJoin(appointmentDuration, eq(appointmentDuration.id, billingIndividualPurchase.appointmentDurationId))
+        .leftJoin(appointmentDuration, eq(appointmentDuration.id, billingIndividualPurchase.appointmentDurationId))
         .where(and(...conditions))
         .orderBy(desc(billingIndividualPurchase.purchaseDate))
         .limit(input.limit);
